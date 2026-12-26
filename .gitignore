@@ -1,0 +1,5 @@
+data/
+*.log
+.DS_Store
+Thumbs.db
+HKI_NEON_SNAKE_3D.pdf

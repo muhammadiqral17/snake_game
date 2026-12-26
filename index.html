@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>NEON SNAKE 3D — Multiplayer Arena</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261240" />
+  <link rel="alternate icon" type="image/png" sizes="128x128" href="favicon.png?v=20261240" />
+  <link rel="apple-touch-icon" href="favicon.png?v=20261240" />
+  <link rel="stylesheet" href="styles.css?v=20261241" />
+</head>
+<body>
+  <div class="arena-backdrop" aria-hidden="true"></div>
+
+  <!-- Floating Welcome / Intro Screen -->
+  <div id="welcome-screen" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <div class="welcome-pill">ARCADE ARENA • WIFI LAN</div>
+
+      <div class="welcome-art" aria-hidden="true">
+        <svg viewBox="0 0 360 175" width="100%" height="100%" fill="none">
+          <defs>
+            <!-- 3D POV Sky Dome & Perspective Arena Floor -->
+            <linearGradient id="hero-sky-3d" x1="180" y1="0" x2="180" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#02050d"/>
+              <stop offset="55%" stop-color="#0b1730"/>
+              <stop offset="100%" stop-color="#172e52"/>
+            </linearGradient>
+            <linearGradient id="hero-floor-3d" x1="180" y1="48" x2="180" y2="175" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#152b4a"/>
+              <stop offset="22%" stop-color="#0a1528"/>
+              <stop offset="100%" stop-color="#060c18"/>
+            </linearGradient>
+
+            <!-- Rainbow Aura Jejak Floor Trail (3D Perspective) -->
+            <linearGradient id="hero-aura-rainbow" x1="48" y1="168" x2="175" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="rgba(244, 63, 94, 0.08)"/>
+              <stop offset="28%" stop-color="rgba(244, 63, 94, 0.34)"/>
+              <stop offset="56%" stop-color="rgba(250, 204, 21, 0.4)"/>
+              <stop offset="80%" stop-color="rgba(34, 197, 94, 0.44)"/>
+              <stop offset="100%" stop-color="rgba(56, 189, 248, 0.5)"/>
+            </linearGradient>
+
+            <!-- Player 3D Emerald Snake Body & Extruded Jaw/Head -->
+            <linearGradient id="hero-snake-under" x1="65" y1="175" x2="172" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#052e16"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </linearGradient>
+            <linearGradient id="hero-snake-body" x1="65" y1="172" x2="172" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="55%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#4ade80"/>
+            </linearGradient>
+            <linearGradient id="hero-snake-ridge" x1="65" y1="168" x2="172" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="100%" stop-color="#dcfce7"/>
+            </linearGradient>
+            <radialGradient id="hero-snake-head" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(-4 -5) rotate(35) scale(28)">
+              <stop offset="0%" stop-color="#dcfce7"/>
+              <stop offset="48%" stop-color="#4ade80"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </radialGradient>
+
+            <!-- Rival 3D Robotic Crimson Snake in Mid-Distance -->
+            <linearGradient id="hero-robo-body" x1="335" y1="74" x2="235" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#991b1b"/>
+              <stop offset="55%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#f87171"/>
+            </linearGradient>
+            <radialGradient id="hero-robo-head" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(-3 -4) rotate(35) scale(22)">
+              <stop offset="0%" stop-color="#fca5a5"/>
+              <stop offset="48%" stop-color="#b91c1c"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </radialGradient>
+
+            <!-- Crown, Orbs, 2x EXP, Bomb -->
+            <linearGradient id="hero-crown-grad" x1="-10" y1="-8" x2="10" y2="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+            <radialGradient id="hero-orb-pink" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(56 76) rotate(45) scale(13)">
+              <stop offset="0%" stop-color="#fbcfe8"/>
+              <stop offset="45%" stop-color="#f43f5e"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </radialGradient>
+            <radialGradient id="hero-orb-gold" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(112 64) rotate(45) scale(9)">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </radialGradient>
+            <radialGradient id="hero-bomb-grad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(284 128) rotate(45) scale(28)">
+              <stop offset="0%" stop-color="#52525b"/>
+              <stop offset="35%" stop-color="#18181b"/>
+              <stop offset="80%" stop-color="#09090b"/>
+              <stop offset="100%" stop-color="#000000"/>
+            </radialGradient>
+            <linearGradient id="hero-xp-grad" x1="-14" y1="-14" x2="14" y2="14" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="50%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 3D Sky Dome + Parallax Stars -->
+          <rect x="0" y="0" width="360" height="52" fill="url(#hero-sky-3d)"/>
+          <g fill="#e2e8f0">
+            <circle cx="38" cy="18" r="1.2" opacity="0.7"/>
+            <circle cx="94" cy="11" r="1.4" opacity="0.85"/>
+            <circle cx="146" cy="24" r="1.0" opacity="0.55"/>
+            <circle cx="236" cy="14" r="1.5" opacity="0.8"/>
+            <circle cx="304" cy="22" r="1.1" opacity="0.65"/>
+            <circle cx="340" cy="10" r="1.3" opacity="0.75"/>
+          </g>
+
+          <!-- 3D Perspective Arena Ground -->
+          <rect x="0" y="48" width="360" height="127" fill="url(#hero-floor-3d)"/>
+
+          <!-- Converging 3D Floor Grid Lines -->
+          <g stroke="rgba(56, 189, 248, 0.16)" stroke-width="1">
+            <line x1="0" y1="53" x2="360" y2="53"/>
+            <line x1="0" y1="64" x2="360" y2="64"/>
+            <line x1="0" y1="81" x2="360" y2="81"/>
+            <line x1="0" y1="106" x2="360" y2="106"/>
+            <line x1="0" y1="141" x2="360" y2="141"/>
+            <line x1="180" y1="48" x2="180" y2="175"/>
+            <line x1="154" y1="48" x2="72" y2="175"/>
+            <line x1="206" y1="48" x2="288" y2="175"/>
+            <line x1="128" y1="48" x2="-35" y2="150"/>
+            <line x1="232" y1="48" x2="395" y2="150"/>
+            <line x1="102" y1="48" x2="-40" y2="95"/>
+            <line x1="258" y1="48" x2="400" y2="95"/>
+          </g>
+
+          <!-- Distant 3D Arena Laser Wall Ring -->
+          <path d="M-10 53Q180 41 370 53" stroke="rgba(239, 68, 68, 0.45)" stroke-width="2" fill="none"/>
+          <path d="M-10 47Q180 35 370 47" stroke="rgba(239, 68, 68, 0.2)" stroke-width="1.2" fill="none"/>
+
+          <!-- Ambient Neon Floor Glow -->
+          <ellipse cx="130" cy="144" rx="88" ry="15" fill="rgba(34, 197, 94, 0.16)"/>
+          <ellipse cx="282" cy="108" rx="52" ry="9" fill="rgba(239, 68, 68, 0.14)"/>
+          <ellipse cx="290" cy="154" rx="32" ry="7" fill="rgba(249, 115, 22, 0.18)"/>
+
+          <!-- Floating 3D Energy Orbs with Ground Cast Shadows -->
+          <g class="hero-float-slow">
+            <ellipse cx="58" cy="96" rx="9" ry="3.2" fill="rgba(0,0,0,0.52)"/>
+            <circle cx="56" cy="78" r="13" fill="rgba(244, 63, 94, 0.25)"/>
+            <circle cx="56" cy="78" r="8.5" fill="url(#hero-orb-pink)"/>
+            <ellipse cx="53" cy="74.8" rx="2.6" ry="1.5" transform="rotate(-30 53 74.8)" fill="rgba(255,255,255,0.78)"/>
+
+            <ellipse cx="113" cy="79" rx="5.5" ry="2" fill="rgba(0,0,0,0.48)"/>
+            <circle cx="112" cy="66" r="8" fill="rgba(245, 158, 11, 0.22)"/>
+            <circle cx="112" cy="66" r="5.2" fill="url(#hero-orb-gold)"/>
+            <circle cx="110.2" cy="64.4" r="1.5" fill="rgba(255,255,255,0.82)"/>
+
+            <circle cx="212" cy="68" r="3.4" fill="#38bdf8" opacity="0.88"/>
+            <circle cx="234" cy="150" r="4.5" fill="#4ade80" opacity="0.88"/>
+          </g>
+
+          <!-- Floating Blue 6-Star 2x EXP Power-up above Horizon -->
+          <g transform="translate(184 36)">
+            <ellipse cx="0" cy="24" rx="11" ry="3.2" fill="rgba(0,0,0,0.45)"/>
+            <g class="hero-star">
+              <circle cx="0" cy="0" r="19" fill="rgba(14, 165, 233, 0.24)"/>
+              <path d="M0 -15.5L4.5 -7.8L13.5 -7.8L9 0L13.5 7.8L4.5 7.8L0 15.5L-4.5 7.8L-13.5 7.8L-9 0L-13.5 -7.8L-4.5 -7.8Z" fill="url(#hero-xp-grad)" stroke="#e0f2fe" stroke-width="1.3"/>
+              <text x="0" y="3.2" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="system-ui, sans-serif">2x</text>
+            </g>
+          </g>
+
+          <!-- Rival 3D Robotic Mech Snake in Mid-Ground -->
+          <path d="M340 80C312 78 302 96 282 100C264 104 256 89 236 96" stroke="rgba(0,0,0,0.52)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M336 74C308 72 298 90 278 94C260 98 252 83 232 90" stroke="#0f172a" stroke-width="15" stroke-linecap="round"/>
+          <path d="M335 72.5C307 70.5 297 88.5 277 92.5C259 96.5 251 81.5 231 88.5" stroke="url(#hero-robo-body)" stroke-width="11" stroke-linecap="round"/>
+          <!-- Swept Steel Robotic Plates & Core LEDs -->
+          <path d="M319 72L313 75M298 83L292 87M276 92L270 94M254 88L248 86" stroke="#cbd5e1" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="295" cy="85" r="1.4" fill="#ef4444"/>
+          <circle cx="273" cy="93" r="1.4" fill="#fef08a"/>
+          <g transform="translate(226 91) rotate(162)">
+            <path d="M-11 -7L-6 -12.5L4 -11.5L9 -7L17 -4.5L12.5 -1.8L12.5 1.8L17 4.5L9 7L4 11.5L-6 12.5L-11 7Z" fill="url(#hero-robo-head)" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M2.5 -6.5L7 -4.5L6 -2.2L1.8 -4Z" fill="#ef4444"/>
+            <path d="M2.5 6.5L7 4.5L6 2.2L1.8 4Z" fill="#ef4444"/>
+          </g>
+
+          <!-- 3D POV Player Emerald Snake Sweeping from Foreground Into Arena + Rainbow Aura -->
+          <path d="M58 176C106 168 158 158 134 132C112 108 148 96 171 84" stroke="url(#hero-aura-rainbow)" stroke-width="36" stroke-linecap="round"/>
+          <path d="M74 178C118 170 166 160 142 135C120 112 154 100 176 89" stroke="rgba(0, 0, 0, 0.56)" stroke-width="26" stroke-linecap="round"/>
+          <path d="M62 174C108 166 158 156 134 131C112 108 148 96 170 84" stroke="url(#hero-snake-under)" stroke-width="24" stroke-linecap="round"/>
+          <path d="M61 171C107 163 157 153 133 128C111 105 147 93 169 81" stroke="url(#hero-snake-body)" stroke-width="19.5" stroke-linecap="round"/>
+          <path d="M60 168C106 160 156 150 132 125C110 102 146 90 168 78.5" stroke="url(#hero-snake-ridge)" stroke-width="10" stroke-linecap="round" opacity="0.82"/>
+          <path d="M60 166.5C106 158.5 156 148.5 132 123.5C110 100.5 146 88.5 168 77" stroke="rgba(255,255,255,0.46)" stroke-width="3.6" stroke-linecap="round"/>
+
+          <!-- Animated Tongue Reaching Forward into Arena -->
+          <g class="hero-tongue">
+            <path d="M182 72L198 63L204 57M198 63L206 65" stroke="#f43f5e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Extruded 3D Player Snake Head (Lower Jaw Wall + Sculpted Crown) -->
+          <g transform="translate(173 84) rotate(-30)">
+            <path d="M-16 -12.5C-5 -19.5 9 -13.5 21 -6.2C25.5 -2.6 25.5 2.6 21 6.2C9 13.5 -5 19.5 -16 12.5C-20.5 5.2 -20.5 -5.2 -16 -12.5Z" fill="#052e16"/>
+          </g>
+          <g transform="translate(170 78) rotate(-30)">
+            <path d="M-16 -12.5C-5 -19.5 9 -13.5 21 -6.2C25.5 -2.6 25.5 2.6 21 6.2C9 13.5 -5 19.5 -16 12.5C-20.5 5.2 -20.5 -5.2 -16 -12.5Z" fill="url(#hero-snake-head)" stroke="#bbf7d0" stroke-width="1.3"/>
+            <ellipse cx="-2" cy="-4.8" rx="9.5" ry="4" transform="rotate(-8 -2 -4.8)" fill="rgba(255,255,255,0.32)"/>
+            <ellipse cx="3.5" cy="-8.2" rx="4.8" ry="3.5" transform="rotate(-14 3.5 -8.2)" fill="#ffffff"/>
+            <ellipse cx="4.6" cy="-8.2" rx="1.6" ry="2.8" fill="#052e16"/>
+            <circle cx="4" cy="-9.4" r="1" fill="#ffffff"/>
+            <ellipse cx="3.5" cy="8.2" rx="4.8" ry="3.5" transform="rotate(14 3.5 8.2)" fill="#ffffff"/>
+            <ellipse cx="4.6" cy="8.2" rx="1.6" ry="2.8" fill="#052e16"/>
+            <circle cx="4" cy="7" r="1" fill="#ffffff"/>
+            <circle cx="16.5" cy="-2.8" r="1.2" fill="#052e16"/>
+            <circle cx="16.5" cy="2.8" r="1.2" fill="#052e16"/>
+          </g>
+
+          <!-- Golden King Crown Floating Over Player Head (TOP 1 / Host) -->
+          <g transform="translate(166 53) rotate(-14)">
+            <path d="M-8 4.5L-9.8 -4L-4 0L0 -6.8L4 0L9.8 -4L8 4.5H-8Z" fill="url(#hero-crown-grad)" stroke="#854d0e" stroke-width="1" stroke-linejoin="round"/>
+            <rect x="-8" y="4.5" width="16" height="2.4" rx="1" fill="#eab308" stroke="#854d0e" stroke-width="0.65"/>
+            <circle cx="0" cy="-7" r="1.4" fill="#f43f5e"/>
+            <circle cx="-9.8" cy="-4.2" r="1.2" fill="#38bdf8"/>
+            <circle cx="9.8" cy="-4.2" r="1.2" fill="#38bdf8"/>
+          </g>
+
+          <!-- Glossy 3D Hazard Bomb (Foreground-Right on 3D Floor) -->
+          <g class="hero-bomb">
+            <ellipse cx="294" cy="154" rx="20" ry="4.8" fill="rgba(0,0,0,0.56)"/>
+            <ellipse cx="290" cy="150" rx="26" ry="7.2" stroke="rgba(249, 115, 22, 0.42)" stroke-width="1.6"/>
+            <circle cx="290" cy="129" r="20" fill="url(#hero-bomb-grad)" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.3"/>
+            <ellipse cx="282.5" cy="120.5" rx="5.5" ry="2.8" transform="rotate(-35 282.5 120.5)" fill="rgba(255,255,255,0.28)"/>
+            <rect x="285.5" y="104.5" width="9" height="4.8" rx="1.6" fill="#27272a" stroke="#52525b" stroke-width="1"/>
+            <path d="M290 104.5C290 96 298 91 305 94" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round"/>
+            <g class="hero-sparks">
+              <circle cx="307" cy="94" r="4.5" fill="#f97316"/>
+              <circle cx="307" cy="94" r="2.5" fill="#fef08a"/>
+              <line x1="307" y1="85" x2="307" y2="80" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>
+              <line x1="314" y1="89" x2="319" y2="86" stroke="#fb923c" stroke-width="1.7" stroke-linecap="round"/>
+              <line x1="316" y1="98" x2="321" y2="100" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>
+              <line x1="300" y1="87" x2="296" y2="83" stroke="#fb923c" stroke-width="1.7" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <h1 id="welcome-title" class="welcome-title">NEON SNAKE 3D</h1>
+      <p class="welcome-desc">
+        Main Bareng Teman di Wi-Fi yang sama ! Daftar akun, besarkan ularmu, kalahkan lawan, dan rebut <strong>TOP 1!</strong>
+      </p>
+
+      <div class="welcome-modes" aria-hidden="true">
+        <span class="w-chip">Kamera 3D &amp; 2D</span>
+        <span class="w-chip">5 Bentuk • 6 Arena</span>
+        <span class="w-chip">Custom Room (15 Maks)</span>
+      </div>
+
+      <button id="btn-enter-game" class="btn btn-primary welcome-cta arcade-play-btn" type="button">
+        <span>MASUK ARENA</span>
+      </button>
+
+      <p class="welcome-credit">
+        Supported By Universitas Bina Sarana Informatika | MUHAMMAD IQRAL
+      </p>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div id="auth-screen" class="welcome-screen hidden" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Masuk (Login)</button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Daftar Akun</button>
+      </div>
+
+      <h2 id="auth-heading" class="auth-heading">Masuk ke Akunmu</h2>
+      <p id="auth-sub" class="auth-sub">Gunakan akun untuk menyimpan rekor skor &amp; kill multiplayer.</p>
+
+      <form id="auth-form" class="auth-form" autocomplete="off" novalidate>
+        <div class="setting-group">
+          <label class="setting-label" for="auth-username">Username</label>
+          <input id="auth-username" class="name-input" type="text" minlength="3" maxlength="18" autocomplete="off" placeholder="Contoh: Iqral_01" required />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="auth-password">Password</label>
+          <div class="pw-wrap">
+            <input id="auth-password" class="name-input" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="Minimal 4 karakter" required />
+            <button id="btn-toggle-pw" class="pw-toggle" type="button" aria-label="Lihat password">Lihat</button>
+          </div>
+        </div>
+
+        <div id="auth-confirm-group" class="setting-group hidden">
+          <label class="setting-label" for="auth-confirm">Konfirmasi Password</label>
+          <input id="auth-confirm" class="name-input" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="Ulangi password" />
+        </div>
+
+        <p id="auth-error" class="name-error hidden"></p>
+
+        <button id="btn-auth-submit" class="btn btn-primary welcome-cta" type="submit">
+          Masuk &amp; Lanjut
+        </button>
+      </form>
+
+      <p class="welcome-credit">
+        Semua teman di Wi-Fi yang sama bisa daftar akun masing-masing lalu main bareng!
+      </p>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img class="brand-emblem" src="favicon.svg?v=20261240" width="38" height="38" alt="" aria-hidden="true" />
+        <div>
+          <h1>NEON SNAKE 3D</h1>
+          <p class="subtitle">3D &amp; 2D • 6 Arena • 5 Bentuk</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="live-users-badge" class="live-badge" title="User yang sedang mengakses web ini">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-users-count">1 aktif</span>
+        </div>
+        <button id="btn-camera" class="icon-btn cam-pill-btn active" type="button" aria-label="Ganti Kamera 3D atau 2D" title="Ganti Kamera (V)">
+          3D
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Suara aktif" title="Suara (M)">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Menu &amp; Jeda" title="Menu / Jeda (Esc)">
+          <svg id="icon-pause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="icon-play" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hud hud-4" aria-label="Statistik Permainan">
+      <div class="stat-card">
+        <span class="stat-label">SKOR</span>
+        <strong id="score-value" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">TERBAIK</span>
+        <strong id="best-score-value" class="stat-value accent">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">KILL</span>
+        <strong id="kills-value" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">AKUN</span>
+        <div class="active-color-pill">
+          <span id="hud-color-dot" class="color-dot"></span>
+          <strong id="hud-player-name" class="stat-value-sm truncate">-</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="game-layout">
+        <div class="board-wrapper">
+          <canvas id="gl-canvas" class="gl-canvas hidden" width="600" height="600" aria-hidden="true"></canvas>
+          <canvas id="game-canvas" width="600" height="600" aria-label="Area Permainan Neon Snake 3D"></canvas>
+
+          <div id="arena-room-pill" class="arena-room-pill hidden" aria-live="polite">
+            PUBLIC • 1/15
+          </div>
+
+          <div id="arena-rank-box" class="arena-rank-box hidden" aria-label="Peringkat Arena Live">
+            <div id="arena-rank-panel" class="arena-rank-panel">
+              <div class="arena-rank-header">
+                <span class="arena-rank-title">TOP ARENA (1-15)</span>
+                <button id="btn-hide-arena-rank" class="arena-rank-toggle" type="button" title="Sembunyikan peringkat">
+                  Hide
+                </button>
+              </div>
+              <ol id="arena-rank-list" class="arena-rank-list"></ol>
+            </div>
+            <button id="btn-show-arena-rank" class="arena-rank-show-btn hidden" type="button" title="Tampilkan Peringkat 1-15">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true">
+                <path d="M3 18L4.5 7.5L9.5 12L12 5L14.5 12L19.5 7.5L21 18H3Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+                <rect x="3" y="18.5" width="18" height="2.2" rx="1" fill="#facc15"/>
+              </svg>
+              <span>Rank 1-15</span>
+            </button>
+          </div>
+
+          <div id="double-xp-pill" class="double-xp-pill hidden" aria-live="polite">
+            <span class="xp-bolt" aria-hidden="true">✦</span>
+            <span id="double-xp-text">2X EXP • 10.0s</span>
+          </div>
+
+          <div id="kill-toast" class="kill-toast hidden" aria-live="polite"></div>
+
+          <button id="btn-boost" class="boost-fab hidden" type="button" aria-label="Boost Kecepatan">
+            <span>⚡ BOOST</span>
+          </button>
+
+          <div id="spectator-bar" class="spectator-bar hidden" role="region" aria-label="Kontrol Mode Spectator">
+            <div class="spectator-meta">
+              <span class="spectator-badge">SPECTATOR</span>
+              <strong id="spectator-target-name" class="spectator-name truncate">Mencari pemain...</strong>
+              <span id="spectator-target-meta" class="spectator-sub">Skor 0</span>
+            </div>
+            <div class="spectator-actions">
+              <button id="btn-spec-prev" class="spec-btn" type="button" title="Pemain Sebelumnya (← / A)">◀</button>
+              <button id="btn-spec-next" class="spec-btn" type="button" title="Pemain Berikutnya (→ / D)">▶</button>
+              <button id="btn-spec-respawn" class="spec-btn spec-btn-play" type="button">Main Lagi</button>
+              <button id="btn-spec-menu" class="spec-btn" type="button">Menu</button>
+            </div>
+          </div>
+
+          <!-- Lobby / Game Over / Settings Overlay -->
+          <div id="overlay-menu" class="overlay visible" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+            <div class="overlay-card">
+              <div id="gameover-banner" class="gameover-banner hidden">
+                <span id="gameover-tag" class="gameover-tag">GAME OVER</span>
+                <p class="gameover-score">Skor: <strong id="final-score">0</strong> • <span id="gameover-detail">Coba lagi!</span></p>
+                <p id="new-record-badge" class="new-record hidden">Rekor Baru Akun!</p>
+              </div>
+
+              <div id="pause-banner" class="pause-banner hidden">
+                <span class="pause-tag">MENU ARENA</span>
+                <p>Permainan tetap berjalan real-time di arena multiplayer</p>
+              </div>
+
+              <div class="account-bar">
+                <div class="account-meta">
+                  <span class="account-badge">ONLINE</span>
+                  <span id="host-crown-badge" class="host-crown-badge hidden" title="Pembuat Room (Host)">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true">
+                      <path d="M3 18L4.5 7.5L9.5 12L12 5L14.5 12L19.5 7.5L21 18H3Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+                      <rect x="3" y="18.5" width="18" height="2.2" rx="1" fill="#facc15"/>
+                    </svg>
+                    <span>HOST</span>
+                  </span>
+                  <strong id="lobby-username" class="truncate">-</strong>
+                  <span id="lobby-stats" class="account-stats">Best 0 • Kill 0</span>
+                </div>
+                <button id="btn-logout" class="btn-logout" type="button">Keluar</button>
+              </div>
+
+              <div class="settings-row two-col">
+                <div class="setting-group">
+                  <span class="setting-label">Mode Bermain</span>
+                  <div class="pill-group" id="mode-picker" role="radiogroup" aria-label="Pilih Mode Bermain">
+                    <button type="button" class="pill-btn active" data-mode="multiplayer">Multiplayer (15)</button>
+                    <button type="button" class="pill-btn" data-mode="vsai">VS. AI</button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <span class="setting-label">Sudut Kamera</span>
+                  <div class="pill-group" id="camera-picker" role="radiogroup" aria-label="Pilih Sudut Kamera">
+                    <button type="button" class="pill-btn active" data-camera="pov">3D</button>
+                    <button type="button" class="pill-btn" data-camera="topdown">2D</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="mp-room-panel" class="mp-room-panel">
+                <div class="pill-group" id="room-type-picker" role="radiogroup" aria-label="Tipe Ruangan Multiplayer">
+                  <button type="button" class="pill-btn active" data-roomtype="public">Arena Bebas</button>
+                  <button type="button" class="pill-btn" data-roomtype="custom">Custom Room</button>
+                </div>
+
+                <div id="room-public-info" class="room-info-bar">
+                  <span>Bebas tanpa kode ruangan</span>
+                  <strong id="room-public-cap">0/15 Pemain</strong>
+                </div>
+
+                <div id="room-custom-controls" class="room-custom-controls hidden">
+                  <div class="room-input-row">
+                    <input id="room-code-input" class="name-input room-input" type="text" maxlength="10" placeholder="Kode (cth: VIP88)" />
+                    <button id="btn-join-room" class="room-btn room-btn-join" type="button">Gabung</button>
+                    <button id="btn-create-room" class="room-btn room-btn-create" type="button">Buat</button>
+                  </div>
+                  <div id="room-active-bar" class="room-active-bar hidden">
+                    <div class="room-info-bar">
+                      <span>Room: <strong id="room-active-code">-</strong> (<span id="room-active-cap">0/15</span>)</span>
+                      <button id="btn-copy-room" class="room-copy-btn" type="button">Salin</button>
+                    </div>
+                    <div id="room-host-row" class="room-host-row">
+                      <span id="room-host-badge" class="room-host-badge">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
+                          <path d="M3 18L4.5 7.5L9.5 12L12 5L14.5 12L19.5 7.5L21 18H3Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+                          <rect x="3" y="18.5" width="18" height="2.2" rx="1" fill="#facc15"/>
+                        </svg>
+                        <span>Host: <strong id="room-host-name">-</strong></span>
+                      </span>
+                      <span id="room-host-role" class="room-host-role">Pembuat Room</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="room-error" class="name-error hidden"></p>
+              </div>
+
+              <h2 id="menu-title" class="hidden">Atur Ular 3D Kamu</h2>
+
+              <div class="setting-group">
+                <span class="setting-label">Warna Ular 3D</span>
+                <div id="color-picker" class="color-picker" role="radiogroup" aria-label="Pilih Warna Ular">
+                  <button type="button" class="color-swatch" data-color="red" aria-label="Merah" title="Merah">
+                    <span class="swatch-circle swatch-red"></span>
+                    <span>Merah</span>
+                  </button>
+                  <button type="button" class="color-swatch" data-color="blue" aria-label="Biru" title="Biru">
+                    <span class="swatch-circle swatch-blue"></span>
+                    <span>Biru</span>
+                  </button>
+                  <button type="button" class="color-swatch" data-color="yellow" aria-label="Kuning" title="Kuning">
+                    <span class="swatch-circle swatch-yellow"></span>
+                    <span>Kuning</span>
+                  </button>
+                  <button type="button" class="color-swatch active" data-color="green" aria-label="Hijau" title="Hijau">
+                    <span class="swatch-circle swatch-green"></span>
+                    <span>Hijau</span>
+                  </button>
+                  <button type="button" class="color-swatch" data-color="black" aria-label="Hitam" title="Hitam">
+                    <span class="swatch-circle swatch-black"></span>
+                    <span>Hitam</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <span class="setting-label">Warna Arena</span>
+                <div id="arena-picker" class="color-picker arena-picker" role="radiogroup" aria-label="Pilih Warna Arena">
+                  <button type="button" class="arena-swatch active" data-arena="dark" aria-label="Gelap" title="Gelap">
+                    <span class="swatch-circle arena-dark"></span>
+                    <span>Gelap</span>
+                  </button>
+                  <button type="button" class="arena-swatch" data-arena="grass" aria-label="Rumput" title="Rumput">
+                    <span class="swatch-circle arena-grass"></span>
+                    <span>Rumput</span>
+                  </button>
+                  <button type="button" class="arena-swatch" data-arena="ocean" aria-label="Laut" title="Laut">
+                    <span class="swatch-circle arena-ocean"></span>
+                    <span>Laut</span>
+                  </button>
+                  <button type="button" class="arena-swatch" data-arena="cyber" aria-label="Ungu" title="Ungu">
+                    <span class="swatch-circle arena-cyber"></span>
+                    <span>Ungu</span>
+                  </button>
+                  <button type="button" class="arena-swatch" data-arena="inferno" aria-label="Inferno" title="Inferno">
+                    <span class="swatch-circle arena-inferno"></span>
+                    <span>Inferno</span>
+                  </button>
+                  <button type="button" class="arena-swatch" data-arena="light" aria-label="Terang" title="Terang">
+                    <span class="swatch-circle arena-light"></span>
+                    <span>Terang</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <span class="setting-label">Bentuk Ular 3D</span>
+                <div class="pill-group" id="shape-picker" role="radiogroup" aria-label="Pilih Bentuk Ular">
+                  <button type="button" class="pill-btn active" data-shape="smooth">Halus</button>
+                  <button type="button" class="pill-btn" data-shape="dragon">Naga</button>
+                  <button type="button" class="pill-btn" data-shape="neon">Robotic</button>
+                  <button type="button" class="pill-btn" data-shape="diamond">Berlian</button>
+                  <button type="button" class="pill-btn" data-shape="bone">Tulang</button>
+                </div>
+              </div>
+
+              <div class="settings-row four-col">
+                <div id="bomb-group" class="setting-group compact">
+                  <span class="setting-label">Bom <span class="lock-icon hidden" aria-hidden="true">🔒</span></span>
+                  <div class="pill-group" id="bomb-picker" role="radiogroup" aria-label="Aktifkan Bom">
+                    <button type="button" class="pill-btn active" data-bomb="on">On</button>
+                    <button type="button" class="pill-btn" data-bomb="off">Off</button>
+                  </div>
+                </div>
+
+                <div id="xp-group" class="setting-group compact">
+                  <span class="setting-label">2x EXP <span class="lock-icon hidden" aria-hidden="true">🔒</span></span>
+                  <div class="pill-group" id="xp-picker" role="radiogroup" aria-label="Aktifkan 2x EXP">
+                    <button type="button" class="pill-btn active" data-xp="on">On</button>
+                    <button type="button" class="pill-btn" data-xp="off">Off</button>
+                  </div>
+                </div>
+
+                <div id="aura-group" class="setting-group compact">
+                  <span class="setting-label">Aura</span>
+                  <div class="pill-group" id="aura-picker" role="radiogroup" aria-label="Aktifkan Aura Jejak">
+                    <button type="button" class="pill-btn active" data-aura="on">On</button>
+                    <button type="button" class="pill-btn" data-aura="off">Off</button>
+                  </div>
+                </div>
+
+                <div id="bot-group" class="setting-group compact">
+                  <span class="setting-label">Bot AI <span class="lock-icon hidden" aria-hidden="true">🔒</span></span>
+                  <div class="pill-group" id="bot-picker" role="radiogroup" aria-label="Aktifkan Bot AI">
+                    <button type="button" class="pill-btn active" data-bot="on">On</button>
+                    <button type="button" class="pill-btn" data-bot="off">Off</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="aura-color-group" class="setting-group">
+                <span class="setting-label">Warna Aura Jejak</span>
+                <div id="aura-color-picker" class="aura-color-picker" role="radiogroup" aria-label="Pilih Warna Aura Jejak">
+                  <button type="button" class="aura-swatch active" data-auracolor="auto" title="Ikuti Warna Ular">
+                    <span class="aura-dot aura-auto"></span>
+                    <span>Ikuti</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="cyan" title="Cyan Neon">
+                    <span class="aura-dot aura-cyan"></span>
+                    <span>Cyan</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="crimson" title="Merah Api">
+                    <span class="aura-dot aura-crimson"></span>
+                    <span>Merah</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="gold" title="Emas">
+                    <span class="aura-dot aura-gold"></span>
+                    <span>Emas</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="violet" title="Ungu Neon">
+                    <span class="aura-dot aura-violet"></span>
+                    <span>Ungu</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="emerald" title="Hijau Neon">
+                    <span class="aura-dot aura-emerald"></span>
+                    <span>Hijau</span>
+                  </button>
+                  <button type="button" class="aura-swatch" data-auracolor="rainbow" title="Pelangi RGB">
+                    <span class="aura-dot aura-rainbow"></span>
+                    <span>Pelangi</span>
+                  </button>
+                </div>
+              </div>
+
+              <p id="arena-rules-note" class="rules-note hidden">
+                Arena Bebas: Bom, 2x EXP &amp; Bot AI terkunci standar. Hanya <strong>Aura</strong> yang bisa diubah (semua bisa diatur di Custom Room).
+              </p>
+
+              <div class="setting-group">
+                <span class="setting-label">
+                  <span>Kualitas Grafis (Stabilitas FPS)</span>
+                  <span id="quality-desc" class="quality-hint">Seimbang &amp; mulus</span>
+                </span>
+                <div class="pill-group" id="quality-picker" role="radiogroup" aria-label="Pilih Kualitas Grafis">
+                  <button type="button" class="pill-btn" data-quality="low">Low</button>
+                  <button type="button" class="pill-btn active" data-quality="medium">Medium</button>
+                  <button type="button" class="pill-btn" data-quality="high">High</button>
+                </div>
+              </div>
+
+              <div class="menu-actions">
+                <button id="btn-resume" class="btn btn-primary hidden" type="button">Lanjutkan</button>
+                <button id="btn-start" class="btn btn-primary" type="button">Masuk Arena</button>
+                <button id="btn-spectate" class="btn btn-secondary hidden" type="button">Tonton Pemain Lain (Spectator)</button>
+              </div>
+
+              <p id="controls-hint" class="controls-hint">
+                3D: Geser Mouse / Panah ← → untuk belok • Klik / Spasi / W untuk Boost • HP: Geser Kiri/Kanan &amp; ⚡ BOOST
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="leaderboard-panel" aria-label="Papan Skor">
+        <div class="leaderboard-header">
+          <div>
+            <h2>PAPAN SKOR</h2>
+            <p class="leaderboard-sub">Top Rekor &amp; Arena Live</p>
+          </div>
+          <span id="sync-status" class="sync-pill">Live</span>
+        </div>
+
+        <div id="podium-grid" class="podium-grid" aria-label="Top 3 Pemain">
+          <div class="podium-card podium-2">
+            <div class="podium-trophy trophy-silver" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <defs>
+                  <linearGradient id="s3d-cup" x1="16" y1="14" x2="48" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#94a3b8"/>
+                    <stop offset="22%" stop-color="#ffffff"/>
+                    <stop offset="48%" stop-color="#e2e8f0"/>
+                    <stop offset="78%" stop-color="#64748b"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <linearGradient id="s3d-rim" x1="16" y1="10" x2="48" y2="18" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="50%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#64748b"/>
+                  </linearGradient>
+                  <radialGradient id="s3d-inner" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#0f172a"/>
+                  </radialGradient>
+                  <linearGradient id="s3d-stem" x1="25" y1="38" x2="39" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="35%" stop-color="#f8fafc"/>
+                    <stop offset="75%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <linearGradient id="s3d-base" x1="17" y1="48" x2="47" y2="57" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#475569"/>
+                    <stop offset="30%" stop-color="#94a3b8"/>
+                    <stop offset="65%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#1e293b"/>
+                  </linearGradient>
+                </defs>
+                <!-- Cast Shadow -->
+                <ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="rgba(0,0,0,0.48)"/>
+                <!-- 3D Handles -->
+                <path d="M18 16C11 16 9.5 24 14 28.5C16.2 30.5 19.5 31 22 30.2" stroke="#475569" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M18 16C11 16 9.5 24 14 28.5C16.2 30.5 19.5 31 22 30.2" stroke="url(#s3d-cup)" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M46 16C53 16 54.5 24 50 28.5C47.8 30.5 44.5 31 42 30.2" stroke="#334155" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M46 16C53 16 54.5 24 50 28.5C47.8 30.5 44.5 31 42 30.2" stroke="url(#s3d-cup)" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- 3D Pedestal Base -->
+                <path d="M18 52.5L21.5 48H42.5L46 52.5V56C46 57.1 45.1 58 44 58H20C18.9 58 18 57.1 18 56V52.5Z" fill="url(#s3d-base)" stroke="#64748b" stroke-width="0.9"/>
+                <ellipse cx="32" cy="48.2" rx="10.5" ry="2.2" fill="#cbd5e1"/>
+                <rect x="25.5" y="51.2" width="13" height="4.2" rx="1" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+                <text x="32" y="54.6" text-anchor="middle" fill="#f1f5f9" font-size="3.7" font-weight="900" font-family="system-ui, sans-serif">2</text>
+                <!-- 3D Stem & Knop Ring -->
+                <path d="M29 37.5H35L36.5 47.5H27.5L29 37.5Z" fill="url(#s3d-stem)"/>
+                <ellipse cx="32" cy="41.2" rx="5.2" ry="2.1" fill="url(#s3d-cup)" stroke="#475569" stroke-width="0.6"/>
+                <!-- 3D Cup Body -->
+                <path d="M16.5 14C16.5 14 16.5 27 21 33.2C24 37.2 28.2 38.8 32 38.8C35.8 38.8 40 37.2 43 33.2C47.5 27 47.5 14 47.5 14H16.5Z" fill="url(#s3d-cup)" stroke="#94a3b8" stroke-width="0.8"/>
+                <!-- Specular Gloss Band -->
+                <path d="M20.2 16.5C20.4 23.5 21.8 29.8 25.5 34.4C23.2 32.8 21.3 29.2 19.6 24.5C18.8 21.8 18.6 18.8 18.6 16.5H20.2Z" fill="rgba(255,255,255,0.68)"/>
+                <path d="M23.2 16.8H26.4C26.4 24.5 27.6 31.2 30.2 35.6C27.2 34.2 24.6 30.2 23.8 24.2C23.3 21.4 23.2 18.8 23.2 16.8Z" fill="rgba(255,255,255,0.32)"/>
+                <!-- 3D Elliptical Rim & Bowl Cavity -->
+                <ellipse cx="32" cy="14" rx="15.5" ry="4.1" fill="url(#s3d-rim)"/>
+                <ellipse cx="32" cy="14" rx="13.2" ry="2.7" fill="url(#s3d-inner)"/>
+                <!-- Engraved Emblem -->
+                <circle cx="32" cy="25.5" r="4.6" fill="rgba(15,23,42,0.32)" stroke="rgba(255,255,255,0.5)" stroke-width="0.8"/>
+                <text x="32" y="27.5" text-anchor="middle" fill="#ffffff" font-size="6.2" font-weight="900" font-family="system-ui, sans-serif">2</text>
+              </svg>
+            </div>
+            <span class="podium-rank">TOP 2</span>
+            <strong class="podium-name">-</strong>
+            <span class="podium-score">0 pts</span>
+          </div>
+
+          <div class="podium-card podium-1">
+            <div class="podium-trophy trophy-gold" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+                <defs>
+                  <linearGradient id="g3d-cup" x1="14" y1="12" x2="50" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#b45309"/>
+                    <stop offset="22%" stop-color="#fef9c3"/>
+                    <stop offset="46%" stop-color="#facc15"/>
+                    <stop offset="76%" stop-color="#ca8a04"/>
+                    <stop offset="100%" stop-color="#713f12"/>
+                  </linearGradient>
+                  <linearGradient id="g3d-rim" x1="15" y1="9" x2="49" y2="17" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="50%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#a16207"/>
+                  </linearGradient>
+                  <radialGradient id="g3d-inner" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="#78350f"/>
+                    <stop offset="100%" stop-color="#291202"/>
+                  </radialGradient>
+                  <linearGradient id="g3d-stem" x1="25" y1="38" x2="39" y2="49" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#92400e"/>
+                    <stop offset="35%" stop-color="#fef08a"/>
+                    <stop offset="75%" stop-color="#eab308"/>
+                    <stop offset="100%" stop-color="#713f12"/>
+                  </linearGradient>
+                  <linearGradient id="g3d-base" x1="16" y1="48" x2="48" y2="59" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#78350f"/>
+                    <stop offset="32%" stop-color="#d97706"/>
+                    <stop offset="68%" stop-color="#451a03"/>
+                    <stop offset="100%" stop-color="#1c0d02"/>
+                  </linearGradient>
+                </defs>
+                <!-- Cast Shadow & Golden Halo -->
+                <ellipse cx="32" cy="59.5" rx="20" ry="3.4" fill="rgba(0,0,0,0.52)"/>
+                <ellipse cx="32" cy="24" rx="20" ry="18" fill="rgba(250, 204, 21, 0.14)"/>
+                <!-- 3D Handles -->
+                <path d="M16.5 14.5C8.5 14.5 7 24 12.2 29.2C14.8 31.6 18.6 32.2 21.5 31.2" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+                <path d="M16.5 14.5C8.5 14.5 7 24 12.2 29.2C14.8 31.6 18.6 32.2 21.5 31.2" stroke="url(#g3d-cup)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M47.5 14.5C55.5 14.5 57 24 51.8 29.2C49.2 31.6 45.4 32.2 42.5 31.2" stroke="#713f12" stroke-width="5" stroke-linecap="round"/>
+                <path d="M47.5 14.5C55.5 14.5 57 24 51.8 29.2C49.2 31.6 45.4 32.2 42.5 31.2" stroke="url(#g3d-cup)" stroke-width="3" stroke-linecap="round"/>
+                <!-- 3D Stepped Pedestal Base -->
+                <path d="M16.5 53L20.5 48H43.5L47.5 53V56.8C47.5 58 46.5 59 45.2 59H18.8C17.5 59 16.5 58 16.5 56.8V53Z" fill="url(#g3d-base)" stroke="#f59e0b" stroke-width="0.9"/>
+                <ellipse cx="32" cy="48.2" rx="11.5" ry="2.4" fill="#fde047"/>
+                <rect x="24.5" y="51.6" width="15" height="4.6" rx="1.1" fill="#1c0d02" stroke="#facc15" stroke-width="0.8"/>
+                <text x="32" y="55.2" text-anchor="middle" fill="#fef08a" font-size="3.9" font-weight="900" font-family="system-ui, sans-serif">TOP 1</text>
+                <!-- 3D Stem & Knop Ring -->
+                <path d="M28.5 37.5H35.5L37.2 47.6H26.8L28.5 37.5Z" fill="url(#g3d-stem)"/>
+                <ellipse cx="32" cy="41.4" rx="5.8" ry="2.3" fill="url(#g3d-cup)" stroke="#92400e" stroke-width="0.7"/>
+                <!-- 3D Cup Body -->
+                <path d="M15 12.5C15 12.5 15 27 20 33.8C23.4 38 28 39.6 32 39.6C36 39.6 40.6 38 44 33.8C49 27 49 12.5 49 12.5H15Z" fill="url(#g3d-cup)" stroke="#fde047" stroke-width="0.9"/>
+                <!-- Specular Metallic Highlights -->
+                <path d="M19.2 15.2C19.5 23 21 30 25 35C22.4 33.2 20.2 29.2 18.4 24C17.5 21 17.3 17.8 17.3 15.2H19.2Z" fill="rgba(255,255,255,0.78)"/>
+                <path d="M22.5 15.6H26C26 24.2 27.4 31.4 30.2 36.2C26.8 34.6 24 30.2 23.1 23.8C22.6 20.8 22.5 18 22.5 15.6Z" fill="rgba(255,255,255,0.36)"/>
+                <!-- 3D Elliptical Rim & Bowl Cavity -->
+                <ellipse cx="32" cy="12.5" rx="17" ry="4.4" fill="url(#g3d-rim)"/>
+                <ellipse cx="32" cy="12.5" rx="14.5" ry="2.9" fill="url(#g3d-inner)"/>
+                <!-- Front Engraved Crown/Star Emblem -->
+                <path d="M32 19.8L33.7 23.3L37.6 23.8L34.8 26.5L35.5 30.4L32 28.5L28.5 30.4L29.2 26.5L26.4 23.8L30.3 23.3L32 19.8Z" fill="#fef9c3" stroke="#92400e" stroke-width="0.8"/>
+                <!-- Sparkle Glints -->
+                <path d="M51 7.5L52 10L54.5 11L52 12L51 14.5L50 12L47.5 11L50 10L51 7.5Z" fill="#fef08a"/>
+                <circle cx="13" cy="9.5" r="1.4" fill="#fef08a"/>
+              </svg>
+            </div>
+            <span class="podium-rank">TOP 1</span>
+            <strong class="podium-name">-</strong>
+            <span class="podium-score">0 pts</span>
+          </div>
+
+          <div class="podium-card podium-3">
+            <div class="podium-trophy trophy-bronze" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <defs>
+                  <linearGradient id="b3d-cup" x1="16" y1="14" x2="48" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#9a3412"/>
+                    <stop offset="22%" stop-color="#ffedd5"/>
+                    <stop offset="48%" stop-color="#fb923c"/>
+                    <stop offset="78%" stop-color="#c2410c"/>
+                    <stop offset="100%" stop-color="#431407"/>
+                  </linearGradient>
+                  <linearGradient id="b3d-rim" x1="16" y1="10" x2="48" y2="18" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fdba74"/>
+                    <stop offset="50%" stop-color="#fff7ed"/>
+                    <stop offset="100%" stop-color="#9a3412"/>
+                  </linearGradient>
+                  <radialGradient id="b3d-inner" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="#7c2d12"/>
+                    <stop offset="100%" stop-color="#270e05"/>
+                  </radialGradient>
+                  <linearGradient id="b3d-stem" x1="25" y1="38" x2="39" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7c2d12"/>
+                    <stop offset="35%" stop-color="#fed7aa"/>
+                    <stop offset="75%" stop-color="#ea580c"/>
+                    <stop offset="100%" stop-color="#431407"/>
+                  </linearGradient>
+                  <linearGradient id="b3d-base" x1="17" y1="48" x2="47" y2="57" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7c2d12"/>
+                    <stop offset="30%" stop-color="#c2410c"/>
+                    <stop offset="65%" stop-color="#431407"/>
+                    <stop offset="100%" stop-color="#1f0802"/>
+                  </linearGradient>
+                </defs>
+                <!-- Cast Shadow -->
+                <ellipse cx="32" cy="58.5" rx="18" ry="3.2" fill="rgba(0,0,0,0.48)"/>
+                <!-- 3D Handles -->
+                <path d="M18 16C11 16 9.5 24 14 28.5C16.2 30.5 19.5 31 22 30.2" stroke="#7c2d12" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M18 16C11 16 9.5 24 14 28.5C16.2 30.5 19.5 31 22 30.2" stroke="url(#b3d-cup)" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M46 16C53 16 54.5 24 50 28.5C47.8 30.5 44.5 31 42 30.2" stroke="#431407" stroke-width="4.4" stroke-linecap="round"/>
+                <path d="M46 16C53 16 54.5 24 50 28.5C47.8 30.5 44.5 31 42 30.2" stroke="url(#b3d-cup)" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- 3D Pedestal Base -->
+                <path d="M18 52.5L21.5 48H42.5L46 52.5V56C46 57.1 45.1 58 44 58H20C18.9 58 18 57.1 18 56V52.5Z" fill="url(#b3d-base)" stroke="#ea580c" stroke-width="0.9"/>
+                <ellipse cx="32" cy="48.2" rx="10.5" ry="2.2" fill="#fdba74"/>
+                <rect x="25.5" y="51.2" width="13" height="4.2" rx="1" fill="#1f0802" stroke="#fb923c" stroke-width="0.7"/>
+                <text x="32" y="54.6" text-anchor="middle" fill="#fed7aa" font-size="3.7" font-weight="900" font-family="system-ui, sans-serif">3</text>
+                <!-- 3D Stem & Knop Ring -->
+                <path d="M29 37.5H35L36.5 47.5H27.5L29 37.5Z" fill="url(#b3d-stem)"/>
+                <ellipse cx="32" cy="41.2" rx="5.2" ry="2.1" fill="url(#b3d-cup)" stroke="#7c2d12" stroke-width="0.6"/>
+                <!-- 3D Cup Body -->
+                <path d="M16.5 14C16.5 14 16.5 27 21 33.2C24 37.2 28.2 38.8 32 38.8C35.8 38.8 40 37.2 43 33.2C47.5 27 47.5 14 47.5 14H16.5Z" fill="url(#b3d-cup)" stroke="#fdba74" stroke-width="0.8"/>
+                <!-- Specular Gloss Band -->
+                <path d="M20.2 16.5C20.4 23.5 21.8 29.8 25.5 34.4C23.2 32.8 21.3 29.2 19.6 24.5C18.8 21.8 18.6 18.8 18.6 16.5H20.2Z" fill="rgba(255,255,255,0.62)"/>
+                <path d="M23.2 16.8H26.4C26.4 24.5 27.6 31.2 30.2 35.6C27.2 34.2 24.6 30.2 23.8 24.2C23.3 21.4 23.2 18.8 23.2 16.8Z" fill="rgba(255,255,255,0.28)"/>
+                <!-- 3D Elliptical Rim & Bowl Cavity -->
+                <ellipse cx="32" cy="14" rx="15.5" ry="4.1" fill="url(#b3d-rim)"/>
+                <ellipse cx="32" cy="14" rx="13.2" ry="2.7" fill="url(#b3d-inner)"/>
+                <!-- Engraved Emblem -->
+                <circle cx="32" cy="25.5" r="4.6" fill="rgba(67,20,7,0.34)" stroke="rgba(255,237,213,0.5)" stroke-width="0.8"/>
+                <text x="32" y="27.5" text-anchor="middle" fill="#fff7ed" font-size="6.2" font-weight="900" font-family="system-ui, sans-serif">3</text>
+              </svg>
+            </div>
+            <span class="podium-rank">TOP 3</span>
+            <strong class="podium-name">-</strong>
+            <span class="podium-score">0 pts</span>
+          </div>
+        </div>
+
+        <ol id="leaderboard-list" class="leaderboard-list">
+          <li class="leaderboard-empty">Belum ada skor. Jadilah yang pertama!</li>
+        </ol>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      Supported By <strong>Universitas Bina Sarana Informatika</strong> | <strong>MUHAMMAD IQRAL</strong>
+    </footer>
+  </main>
+
+  <script src="renderer3d.js?v=20261241"></script>
+  <script src="app.js?v=20261241"></script>
+</body>
+</html>
